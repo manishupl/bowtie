@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11253a">
+<title>Bowtie Studio | Large print bowties</title>
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./style.css">
+<style id="paperCSS"></style>
+<link rel="stylesheet" href="./responsive.css"></head><body>
+<header id="top">
+<div class="brand"><svg viewBox="0 0 44 36" fill="none" aria-hidden="true"><path d="M3 4L19 15M3 32L19 21M41 4L25 15M41 32L25 21M4 18H40" stroke="white" stroke-width="2.45" stroke-linecap="round"/><g fill="white"><rect x="0" y="1" width="6" height="6" rx="1.5"/><rect x="0" y="15" width="6" height="6" rx="1.5"/><rect x="0" y="29" width="6" height="6" rx="1.5"/><rect x="38" y="1" width="6" height="6" rx="1.5"/><rect x="38" y="15" width="6" height="6" rx="1.5"/><rect x="38" y="29" width="6" height="6" rx="1.5"/></g><circle cx="22" cy="18" r="8.3" fill="#ffb45b" stroke="#102438" stroke-width="2.4"/></svg>Bowtie Studio</div>
+<div class="source"><span data-ico="file"></span><span id="filename"></span></div>
+<div class="actions">
+<button id="inputBtn" class="ghost" title="Paste JSON, edit the current data or open a file"><span data-ico="code"></span><span>Import JSON</span></button>
+<button id="print" class="ghost" aria-label="Print poster" title="Print full poster at the selected paper size"><span data-ico="print"></span><span class="hide-sm">Print poster</span></button>
+<button class="ghost" id="a3" title="Download A3 PDF with one large tie per page"><span data-ico="paper"></span>A3 · One tie per page</button><div class="split"><button id="pdf" class="primary" title="Download a one-page vector PDF"><span data-ico="download"></span><span><span class="hide-sm">Poster </span>PDF</span></button><button class="primary" id="more" aria-label="More downloads" title="More downloads" aria-expanded="false"><span data-ico="down"></span></button>
+<div id="exports" hidden><button id="a3menu"><span data-ico="paper"></span>A3 PDF · One tie per page</button><button id="svg"><span data-ico="vector"></span>Download SVG</button><button id="json"><span data-ico="code"></span>Download JSON</button></div></div>
+</div></header>
+<nav id="tools" aria-label="View and paper settings">
+<div class="list tabs"><button id="large" aria-pressed="true"><span data-ico="expand"></span>Large view</button><button id="diagram" aria-pressed="false"><span data-ico="diagram"></span>Full bowtie</button><button id="read" aria-pressed="false"><span data-ico="list"></span>Read paths</button></div>
+<div class="inline" id="stepper"><button id="prev" title="Previous tie" aria-label="Previous tie">Prev</button><label class="select"><select id="tie" aria-label="Select a tie"></select><span data-ico="down"></span></label><button id="next" title="Next tie" aria-label="Next tie">Next</button></div>
+<div class="zooms" id="zooms"><button id="minus" aria-label="Zoom out" title="Zoom out"><span data-ico="minus"></span></button><span id="percent">100%</span><button id="plus" aria-label="Zoom in" title="Zoom in"><span data-ico="plus"></span></button><div class="rule"></div>
+<button id="fit" title="Show entire page" aria-label="Fit page"><span data-ico="fit"></span></button><button id="wide" title="Fit to window width" aria-label="Fit width"><span data-ico="wide"></span></button></div>
+<div class="inline"><label class="select" id="papers"><span data-ico="paper"></span><select id="size" aria-label="Poster size" title="Paper size for the full poster"></select><span data-ico="down"></span></label><div class="rule"></div><button id="focus" title="Focus mode" aria-label="Focus mode" aria-pressed="false"><span data-ico="expand"></span></button></div>
+</nav>
+<div id="printSheet" aria-hidden="true"></div>
+<main id="viewport" aria-label="Diagram. Drag to pan. Choose a tie for a larger view."><div id="mat"><div id="sheet"></div></div></main>
+<section id="reader" aria-label="Path details" hidden><div id="readContent"></div></section>
+<footer><div id="counts"></div><div id="printinfo"></div></footer>
+<dialog id="dialog" aria-labelledby="label">
+<div class="dhead"><h1 id="label">Import or edit JSON</h1><button id="dismiss" aria-label="Close"><span data-ico="close"></span></button></div>
+<div class="body">
+<div class="filebar"><button class="outline" id="browse"><span data-ico="folder"></span>Open file</button><span id="fileName">Paste JSON or choose a .json or .txt file</span><button id="clear">Clear</button></div>
+<input hidden type="file" accept=".json,.txt,text/plain,application/json" id="file">
+<textarea id="editor" wrap="soft" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Bowtie JSON" placeholder="Paste your bowtie JSON here"></textarea>
+<div id="err" role="alert" hidden></div></div>
+<div class="dfoot"><span class="inline note"><span data-ico="lock"></span>Files are processed in this browser.</span><button id="cancel" class="outline">Cancel</button><button id="apply">Generate diagram</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden>Drop your JSON or text file</div>
+<script src="./example.js"></script>
+<script src="./fonts.js"></script>
+<script src="./engine.js"></script>
+<script src="./pdf.js"></script>
+<script src="./app.js"></script>
+</body></html>
