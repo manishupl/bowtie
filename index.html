@@ -35,6 +35,17 @@
 <textarea id="editor" wrap="soft" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Bowtie JSON" placeholder="Paste your bowtie JSON here"></textarea>
 <div id="err" role="alert" hidden></div></div>
 <div class="dfoot"><span class="inline note"><span data-ico="lock"></span>Files are processed in this browser.</span><button id="cancel" class="outline">Cancel</button><button id="apply">Generate diagram</button></div>
+<section id="linkReview" aria-labelledby="reviewTitle" hidden>
+<div class="dhead"><h2 id="reviewTitle" tabindex="-1"></h2><button id="closeReview" aria-label="Close"><span data-ico="close"></span></button></div>
+<div class="body">
+<strong id="reviewFactor"></strong>
+<div class="parentName" id="reviewParent"></div>
+<div class="unmatched"><b>Unmatched barrier reference</b><div id="reviewMissing"></div></div>
+<p id="reviewHint"></p>
+<div id="barrierOptions" role="radiogroup" aria-label="Available barriers"></div>
+</div>
+<div class="dfoot"><button id="editLink">Back to JSON</button><button id="confirmLink">Use barrier and generate</button></div>
+</section>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <div id="drop" hidden>Drop your JSON or text file</div>

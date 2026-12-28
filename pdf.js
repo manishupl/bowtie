@@ -9,9 +9,9 @@ function makePDF(input){
  const cat=obj(''),pages=obj('');
  const typefaces=fonts.map((f,i)=>{
   const chars=[...new Set(sheets.flatMap(s=>s.items).filter(o=>o.type==='t'&&o.b===i).flatMap(o=>[...o.value].map(c=>c.codePointAt(0))))].sort((a,b)=>a-b);
-  const bin=atob(f.file),ff=stream(bin,'/Length1 '+bin.length),family=i?'Roboto-Bold':'Roboto-Regular';
+  const bin=atob(f.file),ff=stream(bin,'/Length1 '+bin.length),family=i?'BowtieSans-Bold':'BowtieSans-Regular';
   const desc=obj('<< /Type /FontDescriptor /FontName /'+family+' /Flags 32 /FontBBox [-780 -302 1320 1120] /ItalicAngle 0 /Ascent 928 /Descent -245 /CapHeight 711 /StemV '+(i?130:80)+' /FontFile2 '+ff+' 0 R >>');
-  let map='',width='',charsMap=new Map(),uni='/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /RobotoUnicode def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n';
+  let map='',width='',charsMap=new Map(),uni='/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /BowtieSansUnicode def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n';
   let table=[];
   chars.forEach((code,j)=>{
    const cid=j+1;

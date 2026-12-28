@@ -34,7 +34,7 @@ function place(mode=fitMode,factor=zoom,x=vp.clientWidth/2,y=vp.clientHeight/2){
  fitMode=mode;
  // In Large view use readable type, allowing scrolling even when a whole page would fit only at a small size.
  const fit=Math.min(1,height/ratio/width);
- const readingScale=width/current.W>=15.9?Math.max(fit,Math.min(1,16.8*current.W/width)):Math.ceil(current.W*18)/width;
+ const readingScale=fit*width/current.W>=15.5?fit:width/current.W>=14.5?1:Math.ceil(current.W*18)/width;
  zoom=mode==='legible'?readingScale:mode==='page'?fit:mode==='wide'?1:clamp(factor,.14,Math.max(10,40*current.W/width));
  const w=Math.floor(zoom*width);
  sh.style.width=w+'px';sh.style.height=w*ratio+'px';
@@ -154,7 +154,58 @@ function render(txt,name,keep=false){
  showScreen(oldIndex);
  if(keep?wasReading:window.innerWidth<660)view(true);
 }
+// A reference is a relationship, not an instruction to rewrite visible labels.
+// Only show real candidates from the selected parent. Never guess a link.
+function reviewLink(issue){
+ const panel=$('linkReview'),options=$('barrierOptions');
+ const raw=edit.value;
+ $('err').hidden=true;
+ $('reviewTitle').textContent='Check escalation factor '+(issue.index+1);
+ $('reviewFactor').textContent=issue.name;
+ $('reviewParent').textContent=issue.parent;
+ $('reviewMissing').textContent=issue.requested;
+ $('reviewHint').textContent=issue.candidates.length===1
+   ? 'This is the only barrier on this path. Confirm it to update the reference.'
+   : 'Select the matching barrier on this path to update the reference.';
+ options.replaceChildren();
+ issue.candidates.forEach((b,k)=>{
+  const label=document.createElement('label');
+  const radio=document.createElement('input');
+  radio.type='radio';radio.name='barrierChoice';radio.value=String(k);
+  radio.checked=issue.candidates.length===1;
+  radio.onchange=()=>{$('confirmLink').disabled=false};
+  const span=document.createElement('span');
+  span.textContent=b.name;
+  const status=document.createElement('small');
+  status.textContent=b.status==='active'?'Active':'Missing';
+  status.className=b.status;
+  label.append(radio,span,status);options.append(label);
+ });
+ $('confirmLink').disabled=issue.candidates.length!==1;
+ $('confirmLink').onclick=()=>{
+  const choice=options.querySelector('input:checked');
+  if(!choice||edit.value!==raw){leaveReview();return}
+  const patched=repairReference(raw,issue,Number(choice.value));
+  const fileIsCurrent=edit.value===fileText;
+  edit.value=patched;
+  if(fileIsCurrent)fileText=edit.value;
+  leaveReview();
+  apply();
+  if(!dlg.open)notify('Reference updated. Download JSON to keep the correction.');
+ };
+ panel.hidden=false;dlg.classList.add('reviewing');dlg.scrollTop=0;
+ $('reviewTitle').focus({preventScroll:true});
+}
+function leaveReview(){
+ dlg.classList.remove('reviewing');$('linkReview').hidden=true;
+ $('barrierOptions').replaceChildren();$('confirmLink').onclick=null;
+}
+$('editLink').onclick=()=>{leaveReview();edit.focus()};
+$('closeReview').onclick=()=>dlg.close();
+dlg.addEventListener('close',leaveReview);
+
 function openEditor(){
+ leaveReview();
  $('err').hidden=true;$('fileName').textContent='Paste JSON or choose a .json or .txt file';
  fileText=filename='';edit.value=source;dlg.showModal();edit.focus();edit.select();edit.scrollTop=0;
 }
@@ -164,7 +215,7 @@ function apply(){
   if(!edit.value.trim())throw Error('Paste JSON or open a file first.');
   render(edit.value,edit.value===fileText?filename:edit.value===source?title:'Imported diagram');
   dlg.close();
- }catch(e){error(e.message)}
+ }catch(e){if(e.repair)reviewLink(e.repair);else error(e.message)}
 }
 $('inputBtn').onclick=openEditor;
 $('browse').onclick=()=>$('file').click();
@@ -173,7 +224,7 @@ $('clear').onclick=()=>{edit.value='';$('err').hidden=true;edit.focus();$('fileN
 edit.addEventListener('input',()=>{$('err').hidden=true;$('fileName').textContent='JSON input'});
 edit.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply()}});
 async function loadFile(f){
- if(!f)return;if(!dlg.open)openEditor();
+ if(!f)return;if(!dlg.open)openEditor();else leaveReview();
  try{
   const content=await f.text();edit.value=content;fileText=edit.value;filename=f.name;$('fileName').textContent=filename;$('err').hidden=true;edit.scrollTop=0;
  }catch{error('Unable to read this file. Choose a text file or paste its contents.')}

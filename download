@@ -1,0 +1,9 @@
+# Keep local input files and diagram exports outside the published project.
+*.json
+*.txt
+!OFL.txt
+*.pdf
+*.svg
+*.local.html
+.DS_Store
+Thumbs.db

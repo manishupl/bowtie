@@ -34,7 +34,13 @@ Keep confidential files outside the repository. Files published to GitHub Pages 
 | `engine.js` | Input validation, placement, wrapping, connectors and SVG |
 | `pdf.js` | One-page and multipage PDF output |
 | `example.js` | Public example and its title |
-| `fonts.css` and `fonts.js` | Embedded Roboto fonts and text measurements |
-| `OFL.txt` | Roboto font license |
+| `fonts.css` and `fonts.js` | Embedded Bowtie Sans fonts and text measurements |
+| `OFL.txt` | Font license for Bowtie Sans, adapted from Roboto with a right-arrow glyph |
 
 Keep the script order in the HTML file. The example shows the input schema. Each barrier has a name and a status of `active` or `missing`. A left escalation factor specifies `target_threat` and `target_barrier`. A right escalation factor uses `target_consequence` and `target_barrier`. Use the exact names of the corresponding entries so every factor matches a single barrier.
+
+## Checking escalation factors
+
+If a barrier reference differs from the names on a single matching path, the import dialog displays the unmatched text and the existing barriers on that path. Review the suggested link. Choose **Use barrier and generate** to update only that reference, or **Back to JSON** to edit the input. Use **More downloads** and **Download JSON** to keep the corrected file. The original file on your computer remains unchanged.
+
+The PDF font includes subscript two, square units, the greater-than-or-equal sign and the right arrow used in process labels. Diagram connectors have no arrowheads.

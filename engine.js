@@ -1,5 +1,14 @@
 // Bowtie Print Studio | All layout lengths are in units of one body text em.
 const paper={'8 × 5 ft':[2438.4,1524],'6 × 4 ft':[1828.8,1219.2],'10 × 6 ft':[3048,1828.8],A0:[1189,841],A1:[841,594],A2:[594,420],A3:[420,297],A4:[297,210],'48 × 36 in':[1219.2,914.4],'60 × 42 in':[1524,1066.8]};
+function repairReference(raw,issue,choice){
+ const doc=JSON.parse(raw.replace(/^\uFEFF/,'').trim());
+ const item=doc.escalation_factors[issue.index];
+ if(!item||item.target_barrier!==issue.requested||!issue.candidates[choice]){
+  throw Error('The input has changed. Check this link again.');
+ }
+ item.target_barrier=issue.candidates[choice].name;
+ return JSON.stringify(doc,null,2);
+}
 function validate(raw){
  const d=JSON.parse(raw.replace(/^\uFEFF/,'').trim());
  const fail=s=>{throw Error(s)}, required=(s,p)=>typeof s==='string' && s.trim()?s:fail('Enter text for '+p+'.');
@@ -31,6 +40,19 @@ function validate(raw){
   const target=required(e.target_barrier,key+' target_barrier');
   const match=fn=>sides[side].filter(p=>fn(p.name)===fn(parent)).flatMap(p=>p.bars.filter(b=>fn(b.name)===fn(target)));
   let matches=match(s=>s);if(!matches.length)matches=match(normalize);
+  if(!matches.length){
+   const parents=sides[side].filter(p=>normalize(p.name)===normalize(parent));
+   if(parents.length===1&&parents[0].bars.length){
+    const bars=parents[0].bars;
+    const candidates=bars.filter(b=>bars.filter(x=>x.name===b.name).length===1)
+                         .map(({name,status})=>({name,status}));
+    if(candidates.length){
+     const err=new Error(key+' has no matching barrier on “'+parent+'”.');
+     err.repair={index:i,name,parent,requested:target,candidates};
+     throw err;
+    }
+   }
+  }
   if(matches.length!==1)fail(key+' (“'+name+'”) '+(matches.length?'matches several barriers. Make the target unique.':'has no matching barrier. Check the side, path name and target_barrier.'));
   matches[0].ef.push({name,bars:blocks(e,key)});
  });
@@ -73,7 +95,8 @@ function balanced(str,w,b=0,fs=1){
  let best=wrap(str,w,b,fs), score=1e10;
  for(let r=1;r>.68;r-=.035){
   const a=wrap(str,w*r,b,fs);if(a.length>best.length)break;
-  if(a.join(' ').length>best.join(' ').length)continue;
+  if(a.join(' ').replace(/\s/g,'').length!==best.join(' ').replace(/\s/g,'').length)continue;
+  if(a.join(' ').trim().replace(/\s+/g,' ')!==str.trim().replace(/\s+/g,' '))continue;
   const s=total(a,t=>Math.pow(w-measure(t,b)*fs,2));
   if(s<score){best=a;score=s}
  }
@@ -88,14 +111,25 @@ function labelBox(name,limit,kind,fs=1,b=1,final=false){
  const dy=kind==='end'?.75:kind==='factor'?.46:.44;
  const lines=(final?balanced:wrap)(name,limit-2*dx,b,fs);
  const w=Math.min(limit,Math.max(5.5,2*dx+max(lines,s=>measure(s,b))*fs+.09));
- return {w,h:lines.length*fs*lh+dy*2,name,lines,fs,b,kind}
+ // Retain empty paragraph separators with a smaller vertical gap.
+ const rows=lines.map(t=>t||kind==='event'?1:.32);
+ return {w,h:total(rows)*fs*lh+dy*2,name,lines,rows,fs,b,kind}
+}
+// Reserve room for equipment IDs and long words before wrapping paragraphs.
+function wordFloor(value,weight,extra,cap=19){
+ return Math.min(cap,extra+max(value.split(/\s+/),t=>measure(t,1)*weight));
 }
 function pathPlan(path,width,outer,final){
+ outer=Math.max(outer,wordFloor(path.name,1.078,1.59,17.5),
+  max(path.bars,b=>max(b.ef,e=>wordFloor(e.name,1.025,1.15,17.5))));
  const endpoint=labelBox(path.name,outer,'end',1.078,1,final);
  const list=path.side?[...path.bars].reverse():path.bars;
  const n=list.length, rail=width-outer;
  const minSep=.86;
- const wt=list.map(b=>clamp(Math.sqrt((b.name.length+25)/110),.78,1.37));
+ const wt=list.map(b=>{
+  const paragraphs=b.name.split(/\n+/).length;
+  return clamp(Math.sqrt((b.name.length+25)/110)+(paragraphs>3?.35:0),.78,paragraphs>3?2.08:1.37);
+ });
  const factorSlots=list.map(b=>max(b.ef,e=>e.bars.length));
  let remaining=rail-.30;
  if(remaining<Math.max(2,n*6.9))return;
@@ -110,9 +144,17 @@ function pathPlan(path,width,outer,final){
  }
  if(start>remaining-6.9*n)return;
  const free=remaining-start;
+ // Distribute spare width among barriers after satisfying the minimum
+ // width for every word. A crowded row can request a larger drawing.
+ const floors=list.map(b=>Math.max(6.9,wordFloor(b.name,1,1.09)+minSep));
+ if(total(floors)>free)return;
+ const spans=frac.map((f,j)=>Math.max(floors[j],f*free));
+ const spare=free-total(floors);
+ const movable=total(spans,(v)=>v)-total(floors);
+ if(movable>0)spans.forEach((v,j)=>spans[j]=floors[j]+(v-floors[j])*spare/movable);
  let x=outer+start;
  const bins=list.map((b,j)=>{
-  const span=frac[j]*free,mid=x+span/2;
+  const span=spans[j],mid=x+span/2;
   x+=span;
   return {mid,b,width:Math.min(span-minSep,22.7)};
  });
@@ -262,7 +304,11 @@ function scene(layout){
   items.push({type:'t',value,x:anchor==='middle'?x-tw/2:x,y:y+.343*fs,fs,b,col,tw});
  }
  function lines(m,x,y,color){
-  m.lines.forEach((v,i)=>{if(v)text(v,x,y+(i-(m.lines.length-1)*.5)*m.fs*lh,m.fs,m.b,color)});
+  let offset=-total(m.rows)/2;
+  m.lines.forEach((v,i)=>{
+   if(v)text(v,x,y+(offset+m.rows[i]/2)*m.fs*lh,m.fs,m.b,color);
+   offset+=m.rows[i];
+  });
  }
  function mark(x,y){
   rect(x-.255,y-.385,.18,.77,'#1b232a',null,0,.014);
@@ -301,7 +347,14 @@ function scene(layout){
   for(const [j,a] of s.rows.entries()){
    const y=a.y,p=a.path, start=x(a.outer/2);
    const near=x(a.width),rise=y-cy;
-   const join=cy+rad*.828*Math.tanh(rise/(rad*1.75));
+   // Separate attachment points even on wings with many parallel ties.
+   let join=cy+rad*.828*Math.tanh(rise/(rad*1.75));
+   if(s.rows.length>4 && Math.abs(rise)>rad*.11){
+    const above=rise<0;
+    const group=s.rows.filter(row=>above?row.y<cy-rad*.11:row.y>cy+rad*.11);
+    const position=(above?group.length-group.indexOf(a):group.indexOf(a)+1)/group.length;
+    join=cy+(above?-1:1)*rad*Math.sin(position*1.12);
+   }
    const portX=cx-dir*Math.sqrt(rad*rad-(join-cy)**2);
    // Horizontal tie and a short diagonal connection into the top event.
    path([[start,y],[near,y],[portX,join]],steel,.108);

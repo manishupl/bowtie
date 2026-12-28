@@ -235,3 +235,23 @@
   }
 }
 
+
+/* Unmatched escalation references require explicit review. */
+dialog.reviewing > .dhead,dialog.reviewing > .body,dialog.reviewing > .dfoot{display:none}
+#reviewTitle{font-size:1.25rem;line-height:1.35;margin:0;outline:none}
+#linkReview .body{overflow-wrap:anywhere}
+#reviewFactor{font-size:1.09rem}
+.parentName{color:#475e72;margin:3px 0 16px}
+.unmatched{padding:12px 14px;background:#fff4e3;color:#6c390d;border-left:4px solid #c4781c;border-radius:4px}
+#reviewMissing{color:#34271b;margin-top:4px;white-space:pre-wrap}
+#barrierOptions{display:grid;gap:8px}
+#barrierOptions label{display:flex;align-items:flex-start;gap:10px;padding:13px 12px;border-radius:6px;border:1px solid #bdccd8;cursor:pointer}
+#barrierOptions label:has(:checked){background:#eef6ff;border-color:#3677bb}
+#barrierOptions small{margin-left:auto;font-size:.9rem;font-weight:700;color:#046752}
+#barrierOptions small.missing{color:#a22732}
+#barrierOptions input{margin:4px 0;accent-color:#145195}
+#barrierOptions span,.intro>div{white-space:pre-wrap;overflow-wrap:anywhere}
+#linkReview .dfoot{background:white;position:sticky;bottom:0}
+#confirmLink{background:#12497c;color:white;min-height:40px}
+#confirmLink:hover{background:#1a5e99}
+@media(max-width:460px){#linkReview .dfoot{gap:4px}#linkReview button{padding:0 8px;font-size:.87rem}}
